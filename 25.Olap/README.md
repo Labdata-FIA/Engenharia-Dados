@@ -197,8 +197,6 @@ show create table aluno;
 ```sql
 select * from aluno ;
     
-select * from aluno FORMAT TabSeparated;
-
 SELECT *
 FROM aluno
 ORDER BY timestamp
