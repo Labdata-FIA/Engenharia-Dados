@@ -281,12 +281,7 @@ where data_venda >= '2025-03-01' AND data_venda < '2025-06-31'
 
 ALTER TABLE vendas DROP PARTITION 202501;
 
-SELECT tables, partitions , read_rows, *
-FROM system.query_log
-WHERE type = 'QueryFinish' and tables = ['default.vendas']
-  AND event_date = today()
-ORDER BY query_start_time DESC
-LIMIT 1;
+
 
 ```
 
