@@ -82,7 +82,7 @@ As saídas CSV ficam no volume de dados. `gold` guarda o pipeline de fundamentos
 | 90–100 min | 8. Bloquear a publicação e recuperar o fechamento | Falha explícita, saída preservada e republicação após correção |
 | 100–120 min | 9. Carregar a API de pedidos no MySQL | Total conferido em SQL e reexecução sem duplicação |
 
-Acompanhe os slides 38 e 39 da [aula de Apache Airflow](FIA_Apache_Airflow_Orquestrador.pptx) e use os tempos e comandos deste roteiro para a prática. A [lista de fixação](FIA_Airflow_Exercicios.docx) traz questões conceituais.
+Acompanhe os slides 38 e 39 da [aula de Apache Airflow](FIA_Apache_Airflow_Orquestrador.pptx) e use os tempos e comandos deste roteiro para a prática.
 
 Os prefixos dos arquivos acompanham a sequência da prática. Na apresentação, as antigas referências a `01_fundamentos.py`, `02_incidente.py`, `03_refatorada.py` e `04_extensoes.py` correspondem, respectivamente, a `02_fundamentos.py`, `03_incidente.py`, `04_refatorada.py` e `extra_mapping_e_assets.py`.
 
