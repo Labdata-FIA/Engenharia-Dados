@@ -1,19 +1,17 @@
-[tool.poetry]
-name = "laboratorio-airflow"
+[project]
+name = "fia-airflow-lab"
 version = "0.1.0"
-description = ""
-authors = ["rafael-negrao <rafael.negrao@adelfo.com.br>"]
-readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = ["pymysql==1.1.2"]
 
-[tool.poetry.dependencies]
-python = "^3.9"
-apache-airflow = "2.7.2"
-requests = "^2.32.3"
-psycopg2-binary = "2.9.9"
-apache-airflow-providers-jdbc = "4.3.1"
-mysql-connector-python = "8.1.0"
+[dependency-groups]
+test = ["coverage==7.18.0"]
 
+[tool.coverage.run]
+branch = true
+source = ["dags", "lab", "solucoes"]
 
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+precision = 1
