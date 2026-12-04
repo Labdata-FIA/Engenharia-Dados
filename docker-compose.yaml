@@ -1248,6 +1248,23 @@ services:
     networks:
       rede_fia:
 
+  jupyter-clickstream:
+    image: quay.io/jupyter/minimal-notebook:python-3.11
+    container_name: jupyter-clickstream
+    hostname: jupyter-clickstream
+    user: root
+    working_dir: /home/src
+    ports:
+      - "8891:8891"
+    volumes:
+      - ./25.Olap/Laboratorio/notebooks:/home/src
+    command: >
+      bash -c "pip install --no-cache-dir -r /home/src/requirements.txt &&
+      jupyter lab --ip 0.0.0.0 --port 8891 --allow-root --no-browser
+      --ServerApp.token='' --ServerApp.password='' --notebook-dir=/home/src"
+    networks:
+      rede_fia:
+
 networks:
   rede_fia:
     driver: bridge
