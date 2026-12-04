@@ -538,3 +538,23 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/eclipse,maven,java,python,jupyternotebooks,pythonvanilla,windows,macos,linux,intellij+all,pycharm+all
+
+# Laboratório de Airflow
+/.env
+/.env.*
+!/.env.example
+!/uv.lock
+/airflow_home/
+/lab_state/
+/lab_data/
+/antigo/
+
+# Cópias locais dos exercícios. Os originais ficam em solucoes/.
+/dags/01_erro_de_importacao.py
+/dags/03_incidente.py
+/dags/04_refatorada.py
+/dags/05_retry_automatico.py
+/dags/06_backfill.py
+/dags/07_conciliacao.py
+/dags/08_api_mysql.py
+/dags/extra_mapping_e_assets.py

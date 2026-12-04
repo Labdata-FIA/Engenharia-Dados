@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!lab/
+!lab/*.py
+!solucoes/
+!solucoes/*.py
+!tests/
+!tests/*.py
