@@ -26,36 +26,8 @@ Sua missão é montar a plataforma analítica completa:
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-    subgraph Origem
-        ERP[(ERP<br/>clientes / produtos)]
-        SITE[Site FIA Shop<br/>clickstream]
-    end
+![Lab ClickHouse](../../content/lab-clickhoue.png)
 
-    subgraph MinIO["MinIO - Lakehouse (bucket lakehouse)"]
-        B[🥉 Bronze<br/>JSON bruto]
-        S[🥈 Silver<br/>Parquet limpo]
-        G[🥇 Gold<br/>Parquet - marts]
-    end
-
-    subgraph ClickHouse
-        DIM[dim_cliente<br/>dim_produto<br/>dim_data]
-        FATO[fato_eventos<br/>fato_vendas]
-        AGG[agg_eventos_hora<br/>AggregatingMergeTree]
-        KAFKA_T[kafka_eventos<br/>Kafka Engine]
-    end
-
-    ERP -- notebook 01 --> B
-    SITE -- histórico<br/>notebook 01 --> B
-    B -- INSERT INTO FUNCTION s3 --> S
-    S --> DIM
-    S --> FATO
-    SITE -- notebook 02 --> K[[Kafka<br/>clickstream.eventos]]
-    K --> KAFKA_T -- Materialized View --> FATO
-    FATO -- Materialized View --> AGG
-    FATO -- export --> G
-```
 
 | Camada | Onde fica | O que tem | Quem escreve |
 |---|---|---|---|
