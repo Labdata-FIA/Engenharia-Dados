@@ -26,8 +26,9 @@ Sua missão é montar a plataforma analítica completa:
 
 ## Arquitetura
 
-![Lab ClickHouse](../../content/lab-clickhoue.png)
-
+<p align="center">
+  <img src="../../content/arquitetura_lab.png" alt="Lab ClickHouse" width="800">
+</p>
 
 | Camada | Onde fica | O que tem | Quem escreve |
 |---|---|---|---|
