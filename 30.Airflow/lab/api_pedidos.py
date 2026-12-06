@@ -11,6 +11,13 @@ from lab_data import orders
 class PedidosHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         request = urlsplit(self.path)
+        if request.path == "/":
+            self.send_json(HTTPStatus.OK, {
+                "servico": "API de pedidos",
+                "pedidos": "/pedidos?partition=2025-01-02",
+                "saude": "/health",
+            })
+            return
         if request.path == "/health":
             self.send_json(HTTPStatus.OK, {"status": "ok"})
             return

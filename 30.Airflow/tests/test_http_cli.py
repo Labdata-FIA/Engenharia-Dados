@@ -22,6 +22,12 @@ class ApiTest(unittest.TestCase):
         # Arrange
         with servidor_http(api_pedidos.PedidosHandler) as url:
             # Act e Assert: consulte as rotas e confira o contrato HTTP.
+            with urlopen(url, timeout=2) as response:
+                index = json.load(response)
+            with urlopen(url + index["pedidos"], timeout=2) as response:
+                payload = json.load(response)
+            self.assertEqual(payload["partition"], "2025-01-02")
+            self.assertEqual(len(payload["pedidos"]), 3)
             with urlopen(f"{url}/health", timeout=2) as response:
                 self.assertEqual(json.load(response), {"status": "ok"})
             for path, status in (
