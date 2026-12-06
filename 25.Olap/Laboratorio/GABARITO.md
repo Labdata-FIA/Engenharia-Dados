@@ -1,7 +1,4 @@
-# Gabarito: Lab Clickstream + Lakehouse (uso do professor)
-
-> Material para o professor. Sugestão: libere o gabarito de um desafio **só para o grupo que travar por mais de 10-15 minutos**.
-> O gabarito do **Desafio 2** é pré-requisito da Parte 3 (a `dim_produto` depende dele).
+# Gabarito: Lab Clickstream + Lakehouse 
 
 ---
 
