@@ -37,6 +37,8 @@ services:
     image: python:3.11-slim
     working_dir: /lab
     command: ["python", "-u", "api_pedidos.py"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./lab:/lab:ro
     healthcheck:

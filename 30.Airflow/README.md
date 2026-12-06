@@ -17,6 +17,8 @@ docker compose ps
 
 Os serviços `airflow`, `api` e `mysql` devem aparecer como `healthy`. A primeira inicialização prepara os dados de `2025-01-02`. Nas próximas sessões, `docker compose up -d --wait` reaproveita a imagem pronta. Use `--build` se o Dockerfile, o `uv.lock`, os utilitários de `lab/` ou os testes mudarem.
 
+A API também está disponível no navegador. A [página inicial da API](http://localhost:8000/) lista os endpoints. Abra o [exemplo de pedidos](http://localhost:8000/pedidos?partition=2025-01-02) para ver o JSON com três pedidos ou consulte a [saúde da API](http://localhost:8000/health).
+
 4. Abra [http://localhost:8080](http://localhost:8080). Entre como `admin` usando o valor da chave `admin` no JSON retornado pelo comando abaixo.
 
 ```text
@@ -66,7 +68,8 @@ cd "/caminho/para/30.Airflow"
 | uv e PyMySQL | `pyproject.toml` e `uv.lock` | O uv instala o driver MySQL com a versão e os hashes do lockfile durante o build. As dependências do Airflow vêm da imagem oficial fixada no Dockerfile. |
 | API de pedidos | Serviço `api` e `lab/api_pedidos.py` | Fornece dados sintéticos por HTTP e simula uma resposta 503. |
 | MySQL 8.4 | Serviço `mysql`, Connection `mysql_fia` e volume `mysql_data` | Recebe o resultado da ingestão no banco `marketplace`. O SQLite continua sendo o metastore do Airflow. |
-| Porta da interface | `AIRFLOW_PORT`, padrão `8080` | Publica o serviço no seu computador, em `127.0.0.1`. |
+| Porta da interface | `AIRFLOW_PORT`, padrão `8080` | Publica a interface do Airflow em `127.0.0.1`. |
+| Porta da API | `API_PORT`, padrão `8000` | Publica a API em `127.0.0.1`. As DAGs usam `http://api:8000` dentro do Compose. |
 
 A imagem do laboratório inclui Python, uv, bibliotecas e testes. Para executar a aula, basta instalar Docker e Compose. A configuração já está no projeto. Consulte o [Dockerfile](Dockerfile) e o [compose.yaml](compose.yaml) para ver a imagem e as variáveis usadas.
 
@@ -717,6 +720,8 @@ AIRFLOW_PORT=8081 docker compose up -d --wait
 ```
 
 Abra [http://localhost:8081](http://localhost:8081).
+
+Se a porta ocupada for a da API, use os mesmos exemplos trocando `AIRFLOW_PORT=8081` por `API_PORT=8001` ou, no PowerShell, `$env:AIRFLOW_PORT = "8081"` por `$env:API_PORT = "8001"`. Depois abra [http://localhost:8001](http://localhost:8001).
 
 ## Gabarito das atividades
 
