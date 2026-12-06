@@ -4,11 +4,11 @@ Neste laboratório de 120 minutos, você opera o pipeline de pedidos de um marke
 
 ## Instalação e primeira execução
 
-1. Instale e inicie o Docker Desktop no macOS ou Windows. No Linux, use Docker Desktop ou Docker Engine com o plugin Compose. Os comandos deste guia usam Bash ou Zsh. No Windows, use um terminal WSL2 com acesso ao Docker. [Instalação do Docker](https://docs.docker.com/get-docker/) · [Instalação do Compose](https://docs.docker.com/compose/install/)
-2. Abra um terminal na pasta `airflow` que você recebeu. É a pasta que contém `compose.yaml` e este README. Use sua própria cópia dos arquivos, pois você vai editar uma DAG.
+1. Instale e inicie o Docker Desktop no macOS ou Windows. No Linux, use Docker Desktop ou Docker Engine com o plugin Compose. No Windows, use o Docker Desktop com contêineres Linux e escolha Prompt de Comando (CMD) ou PowerShell. Se preferir Bash, use o WSL2 com a integração do Docker Desktop habilitada. [Instalação do Docker](https://docs.docker.com/get-docker/) · [Instalação do Compose](https://docs.docker.com/compose/install/)
+2. Abra o terminal na pasta do laboratório que você recebeu. É a pasta que contém `compose.yaml` e este README. Use sua própria cópia dos arquivos, pois você vai editar uma DAG.
 3. Verifique o Docker e inicie o ambiente. O primeiro build baixa as imagens do Airflow, da API, do MySQL e do uv, além da dependência Python registrada no lockfile. Essa etapa requer acesso à internet.
 
-```bash
+```text
 docker info
 docker compose version
 docker compose up -d --build --wait
@@ -19,19 +19,40 @@ Os serviços `airflow`, `api` e `mysql` devem aparecer como `healthy`. A primeir
 
 4. Abra [http://localhost:8080](http://localhost:8080). Entre como `admin` usando o valor da chave `admin` no JSON retornado pelo comando abaixo.
 
-```bash
+```text
 docker compose exec airflow cat /opt/airflow/lab_state/simple_auth_manager_passwords.json.generated
 ```
 
 5. Confira a instalação. A versão esperada é `3.0.6`. A lista deve conter `fia_pedidos_fundamentos`. Se a cópia da aula já incluir `dags/01_erro_de_importacao.py`, o `NameError` desse arquivo faz parte do primeiro exercício.
 
-```bash
+```text
 docker compose exec airflow airflow version
 docker compose exec airflow airflow dags list
 docker compose exec airflow airflow dags list-import-errors
 ```
 
 Para executar o primeiro pipeline e conferir sua saída, siga o [exercício 2](#2-fundamentos-taskflow-e-idempotência--20-min). O exercício 1 é o ponto de partida do roteiro em aula.
+
+### Escolha do terminal
+
+Os blocos de comandos sem indicação de terminal funcionam em **CMD**, **PowerShell** e **Bash/Zsh**. Quando houver três versões, execute apenas a do seu terminal. No PowerShell do Windows, `--%` passa o JSON do Airflow ao Docker com as aspas internas intactas. [Sintaxe de argumentos do PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing#the-stop-parsing-token)
+
+Para entrar na pasta pelo terminal, troque o caminho do exemplo pelo seu.
+
+**CMD**
+```bat
+cd /d "C:\caminho\30.Airflow"
+```
+
+**PowerShell**
+```powershell
+Set-Location "C:\caminho\30.Airflow"
+```
+
+**Bash/Zsh**
+```bash
+cd "/caminho/para/30.Airflow"
+```
 
 ## Dependências e configuração
 
@@ -97,11 +118,49 @@ Os prefixos dos arquivos acompanham a sequência da prática. Na apresentação,
 
 Copie o exemplo para carregar a versão com erro. Aguarde o DAG Processor detectar o arquivo. Na CLI ou em **DAG Import Errors**, identifique o arquivo, a linha e o `NameError`.
 
+**CMD**
+
+```bat
+copy /Y "solucoes\01_erro_de_importacao.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\01_erro_de_importacao.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
 ```bash
 cp solucoes/01_erro_de_importacao.py dags/
-# Após o DAG Processor detectar o arquivo
+```
+
+Após o DAG Processor detectar o arquivo.
+
+```text
 docker compose exec airflow airflow dags list-import-errors
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags test fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-02\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags test fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-02\"}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags test fia_pedidos_fundamentos --conf '{"partition":"2025-01-02"}'
+```
+
+```text
 docker compose exec airflow airflow dags list-runs fia_pedidos_fundamentos
 docker compose exec airflow python -m unittest discover -s /opt/airflow/tests -v
 ```
@@ -115,14 +174,31 @@ docker compose exec airflow python -m unittest discover -s /opt/airflow/tests -v
 1. Abra [02_fundamentos.py](dags/02_fundamentos.py) e compare com o **Graph** de `fia_pedidos_fundamentos`. O encadeamento `extrair → transformar → publicar` vem dos retornos de referência nas chamadas decoradas com `@task`. Os CSVs ficam no volume. As referências seguem via XCom.
 2. Dispare a DAG para `2025-01-02`. No log de `extrair`, compare `logical_date` com `partition`. A configuração explícita escolhe a partição mesmo quando o disparo manual não tem data lógica.
 
-```bash
+```text
 docker compose exec airflow airflow dags unpause fia_pedidos_fundamentos
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-02\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-02\"}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf '{"partition":"2025-01-02"}'
 ```
 
 3. Rode o resumo, guarde o resultado, aplique **Clear** em `publicar` e compare após o sucesso.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data resumo gold
 ```
 
@@ -130,10 +206,31 @@ docker compose exec airflow python -m lab_data resumo gold
 
 Prepare uma segunda partição, dispare novamente e confirme que a primeira saída não mudou:
 
-```bash
+```text
 docker compose exec airflow python -m lab_data seed --partition 2025-01-03
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-03\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf "{\"partition\":\"2025-01-03\"}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags trigger fia_pedidos_fundamentos --conf '{"partition":"2025-01-03"}'
-# Após o sucesso
+```
+
+Após o sucesso.
+
+```text
 docker compose exec airflow python -m lab_data resumo gold --partition 2025-01-03
 docker compose exec airflow python -m lab_data resumo gold --partition 2025-01-02
 ```
@@ -142,25 +239,65 @@ docker compose exec airflow python -m lab_data resumo gold --partition 2025-01-0
 
 **Objetivo.** Relacionar a Connection do sensor, os logs, o XCom e as linhas duplicadas às causas do incidente.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data seed --reset-marker --partition 2025-01-04
 docker compose exec airflow airflow connections get fs_fia
+```
+
+**CMD**
+
+```bat
+copy /Y "solucoes\03_incidente.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\03_incidente.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
+```bash
 cp solucoes/03_incidente.py dags/
 ```
 
 `fs_fia` vem da variável `AIRFLOW_CONN_FS_FIA`. O `FileSensor` usa essa Connection para encontrar o marcador. Aguarde `fia_pedidos_incidente` aparecer, despause a DAG e dispare com `{"partition":"2025-01-04"}`. Na **Grid**, observe `esperar_fornecedor` em `running`. Publique o marcador antes dos 180 segundos de timeout.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data ready --partition 2025-01-04
 ```
 
-Depois do sucesso, examine logs e o XCom de `extrair_tudo`, que contém os **2.000 registros**. Copie o ID da execução obtido em `dags list-runs` para a variável `RUN_ID` e consulte os estados das tasks. Rode o resumo antes e depois de **Clear** em `carregar`.
+Depois do sucesso, examine logs e o XCom de `extrair_tudo`, que contém os **2.000 registros**. Use o ID retornado em `dags list-runs` para consultar os estados das tasks. Rode o resumo antes e depois de **Clear** em `carregar`.
+
+```text
+docker compose exec airflow airflow dags list-runs fia_pedidos_incidente
+```
+
+Troque `COLE_O_RUN_ID` pelo identificador da execução.
+
+**CMD**
+
+```bat
+set "RUN_ID=COLE_O_RUN_ID"
+docker compose exec airflow airflow tasks states-for-dag-run fia_pedidos_incidente "%RUN_ID%"
+```
+
+**PowerShell**
+
+```powershell
+$RunId = "COLE_O_RUN_ID"
+docker compose exec airflow airflow tasks states-for-dag-run fia_pedidos_incidente "$RunId"
+```
+
+**Bash/Zsh**
 
 ```bash
-docker compose exec airflow airflow dags list-runs fia_pedidos_incidente
-# Troque COLE_O_RUN_ID pelo identificador da execução
 RUN_ID=COLE_O_RUN_ID
 docker compose exec airflow airflow tasks states-for-dag-run fia_pedidos_incidente "$RUN_ID"
+```
+
+```text
 docker compose exec airflow python -m lab_data resumo gold_bad --partition 2025-01-04
 ```
 
@@ -170,18 +307,38 @@ docker compose exec airflow python -m lab_data resumo gold_bad --partition 2025-
 
 **Objetivo.** Confirmar que a espera libera um slot de execução, que o XCom contém referências pequenas e que reprocessar não duplica o CSV.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data seed --reset-marker --partition 2025-01-04
-cp solucoes/04_refatorada.py dags/
-docker compose exec airflow bash -c 'time python /opt/airflow/dags/04_refatorada.py'
 ```
 
-1. Compare os tempos locais de [03_incidente.py](solucoes/03_incidente.py) e [04_refatorada.py](solucoes/04_refatorada.py). Encontre a mudança que evita o I/O de catálogo no parsing. Para medir as duas versões, execute também `docker compose exec airflow bash -c 'time python /opt/airflow/dags/03_incidente.py'`.
+**CMD**
+
+```bat
+copy /Y "solucoes\04_refatorada.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\04_refatorada.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
+```bash
+cp solucoes/04_refatorada.py dags/
+```
+
+```text
+docker compose exec airflow bash -c "time python /opt/airflow/dags/04_refatorada.py"
+```
+
+1. Compare os tempos locais de [03_incidente.py](solucoes/03_incidente.py) e [04_refatorada.py](solucoes/04_refatorada.py). Encontre a mudança que evita o I/O de catálogo no parsing. Para medir as duas versões, execute também `docker compose exec airflow bash -c "time python /opt/airflow/dags/03_incidente.py"`.
 2. Despause `fia_pedidos_refatorada` e dispare com `{"partition":"2025-01-04"}`. Observe `esperar_fornecedor` em `deferred`. O Triggerer monitora a condição até a task retomar. Se o marcador já estiver presente quando o sensor começar, ele pode concluir imediatamente.
 3. Execute `docker compose exec airflow python -m lab_data ready --partition 2025-01-04` dentro dos **180 segundos**. Após o sucesso, compare os XComs de `descobrir` e `validar_publicar` com o payload anterior.
 4. Rode o resumo, aplique **Clear** em `validar_publicar` e rode o resumo após o novo sucesso. O CSV temporário é gravado no mesmo diretório e publicado com `os.replace`, que substitui o arquivo da partição.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data resumo gold_fixed --partition 2025-01-04
 ```
 
@@ -191,17 +348,52 @@ docker compose exec airflow python -m lab_data resumo gold_fixed --partition 202
 
 A API do fornecedor simula uma indisponibilidade na primeira consulta de cada execução. Carregue [05_retry_automatico.py](solucoes/05_retry_automatico.py) e aguarde `fia_retry_automatico` aparecer antes de disparar.
 
+**CMD**
+
+```bat
+copy /Y "solucoes\05_retry_automatico.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\05_retry_automatico.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
 ```bash
 cp solucoes/05_retry_automatico.py dags/
-# Após a DAG aparecer
+```
+
+Após a DAG aparecer.
+
+```text
 docker compose exec airflow airflow dags unpause fia_retry_automatico
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_retry_automatico --conf "{\"partition\":\"2025-01-05\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_retry_automatico --conf "{\"partition\":\"2025-01-05\"}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags trigger fia_retry_automatico --conf '{"partition":"2025-01-05"}'
 ```
 
 1. Abra a execução na **Grid**. Em `consultar_fornecedor`, encontre o HTTP 503 no log da primeira tentativa e observe `up_for_retry`. A segunda tentativa começa automaticamente depois do intervalo de 20 segundos.
 2. Compare a tentativa e o `run_id` nos dois logs. Depois do sucesso, confira a saída e compare com os logs do servidor HTTP.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data resumo gold_retry --partition 2025-01-05
 docker compose logs --tail=30 api
 ```
@@ -212,20 +404,39 @@ docker compose logs --tail=30 api
 
 [06_backfill.py](solucoes/06_backfill.py) usa `CronDataIntervalTimetable` em UTC com duas janelas históricas. A chave da saída vem de `data_interval_start`. O backfill cria execuções por janela, enquanto **Clear** reexecuta instâncias selecionadas de uma execução existente.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data seed --partition 2025-01-02
 docker compose exec airflow python -m lab_data seed --partition 2025-01-03
+```
+
+**CMD**
+
+```bat
+copy /Y "solucoes\06_backfill.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\06_backfill.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
+```bash
 cp solucoes/06_backfill.py dags/
 ```
 
 Aguarde `fia_pedidos_backfill` aparecer antes de executar:
 
-```bash
+```text
 docker compose exec airflow airflow dags unpause fia_pedidos_backfill
-docker compose exec airflow airflow backfill create --dag-id fia_pedidos_backfill \
-  --from-date 2025-01-02T00:00:00+00:00 --to-date 2025-01-03T00:00:00+00:00 \
-  --reprocess-behavior failed --max-active-runs 1
-# Após o sucesso das duas janelas
+docker compose exec airflow airflow backfill create --dag-id fia_pedidos_backfill --from-date 2025-01-02T00:00:00+00:00 --to-date 2025-01-03T00:00:00+00:00 --reprocess-behavior failed --max-active-runs 1
+```
+
+Após o sucesso das duas janelas.
+
+```text
 docker compose exec airflow python -m lab_data resumo gold_backfill --partition 2025-01-02
 docker compose exec airflow python -m lab_data resumo gold_backfill --partition 2025-01-03
 ```
@@ -238,21 +449,55 @@ O time financeiro recebe um lote de liquidações. A publicação anterior do ba
 
 1. Carregue a DAG e simule a entrega parcial do provedor.
 
+**CMD**
+
+```bat
+copy /Y "solucoes\07_conciliacao.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\07_conciliacao.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
 ```bash
 cp solucoes/07_conciliacao.py dags/
+```
+
+```text
 docker compose exec airflow python -m lab_data liquidacoes parcial --partition 2025-01-03
 ```
 
 2. Aguarde `fia_conciliacao` aparecer, despause e dispare em modo de demonstração.
 
-```bash
+```text
 docker compose exec airflow airflow dags unpause fia_conciliacao
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_conciliacao --conf "{\"partition\":\"2025-01-03\",\"validar\":false}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_conciliacao --conf "{\"partition\":\"2025-01-03\",\"validar\":false}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags trigger fia_conciliacao --conf '{"partition":"2025-01-03","validar":false}'
 ```
 
 3. Depois do `success`, compare os dois arquivos e leia os logs de `publicar_fechamento`.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data resumo gold_backfill --partition 2025-01-03
 docker compose exec airflow python -m lab_data resumo gold_conciliado --partition 2025-01-03
 ```
@@ -263,6 +508,20 @@ docker compose exec airflow python -m lab_data resumo gold_conciliado --partitio
 
 1. Dispare de novo para a mesma partição, com o lote parcial ainda presente. A trava vem habilitada por padrão.
 
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_conciliacao --conf "{\"partition\":\"2025-01-03\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_conciliacao --conf "{\"partition\":\"2025-01-03\"}"
+```
+
+**Bash/Zsh**
+
 ```bash
 docker compose exec airflow airflow dags trigger fia_conciliacao --conf '{"partition":"2025-01-03"}'
 ```
@@ -270,9 +529,13 @@ docker compose exec airflow airflow dags trigger fia_conciliacao --conf '{"parti
 2. Confirme `failed` em **Grid** ou com `docker compose exec airflow airflow dags list-runs fia_conciliacao`. No log, encontre o pedido faltante e a mensagem de bloqueio. Rode o resumo de `gold_conciliado` e confirme que o hash da saída anterior ficou igual. O arquivo anterior segue no volume, mas ainda está incompleto. Mantenha o painel suspenso até a correção do lote e a conferência dos totais.
 3. Simule a correção pelo provedor. Na execução protegida que falhou, aplique **Clear** somente em `publicar_fechamento`. Confira a nova tentativa em **Grid**.
 
-```bash
+```text
 docker compose exec airflow python -m lab_data liquidacoes completo --partition 2025-01-03
-# Após Clear e sucesso da nova tentativa
+```
+
+Após Clear e sucesso da nova tentativa.
+
+```text
 docker compose exec airflow python -m lab_data resumo gold_conciliado --partition 2025-01-03
 ```
 
@@ -282,18 +545,53 @@ docker compose exec airflow python -m lab_data resumo gold_conciliado --partitio
 
 Carregue [08_api_mysql.py](solucoes/08_api_mysql.py). A DAG consulta a mesma API do exercício de retry. A task `extrair_api` valida a resposta e grava um CSV intermediário. Ela envia a partição e o caminho à task `carregar_mysql`, que usa a Connection `mysql_fia` para conectar ao banco `marketplace`. As credenciais de demonstração vêm do Compose.
 
+**CMD**
+
+```bat
+copy /Y "solucoes\08_api_mysql.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\08_api_mysql.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
+
 ```bash
 cp solucoes/08_api_mysql.py dags/
-# Após a DAG aparecer
+```
+
+Após a DAG aparecer.
+
+```text
 docker compose exec airflow airflow dags unpause fia_api_mysql
+```
+
+**CMD**
+
+```bat
+docker compose exec airflow airflow dags trigger fia_api_mysql --conf "{\"partition\":\"2025-01-05\"}"
+```
+
+**PowerShell**
+
+```powershell
+docker --% compose exec airflow airflow dags trigger fia_api_mysql --conf "{\"partition\":\"2025-01-05\"}"
+```
+
+**Bash/Zsh**
+
+```bash
 docker compose exec airflow airflow dags trigger fia_api_mysql --conf '{"partition":"2025-01-05"}'
 ```
 
 1. Em **Grid**, confirme o sucesso das duas tasks. Nos logs, compare quantos pedidos foram extraídos e gravados. Confira o retorno de `extrair_api` no XCom e identifique os dois campos.
-2. Execute a consulta abaixo. Repita o disparo para a mesma partição e compare os resultados depois de cada sucesso.
+2. Execute a consulta abaixo. Quando solicitado, digite a senha do usuário `aluno`, definida em `MYSQL_PASSWORD` no `compose.yaml`. Repita o disparo para a mesma partição e compare os resultados depois de cada sucesso.
 
-```bash
-docker compose exec mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT partition_date, COUNT(*) AS pedidos, SUM(amount_cents) AS centavos FROM pedidos GROUP BY partition_date ORDER BY partition_date;"'
+```text
+docker compose exec mysql mysql -u aluno -p marketplace -e "SELECT partition_date, COUNT(*) AS pedidos, SUM(amount_cents) AS centavos FROM pedidos GROUP BY partition_date ORDER BY partition_date;"
 ```
 
 3. Dispare com `{"partition":"2025-01-06"}` e rode a mesma consulta. Confirme que cada partição tem 3 pedidos e 600 centavos. No código, localize a transação e a chave primária composta. Explique o que aconteceria se a inserção falhasse após o `DELETE`.
@@ -301,6 +599,20 @@ docker compose exec mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_US
 **Evidência.** Repetir a carga de uma data preserva os totais dessa data e os pedidos das outras partições.
 
 ## Extensões opcionais
+
+**CMD**
+
+```bat
+copy /Y "solucoes\extra_mapping_e_assets.py" "dags"
+```
+
+**PowerShell**
+
+```powershell
+Copy-Item "solucoes\extra_mapping_e_assets.py" -Destination "dags" -Force
+```
+
+**Bash/Zsh**
 
 ```bash
 cp solucoes/extra_mapping_e_assets.py dags/
@@ -333,38 +645,78 @@ A suíte verifica as DAGs e os utilitários com arquivos temporários e uma API 
 
 Execute a suíte completa em um projeto Compose separado. As verificações de integração gravam dados de teste no ambiente descartável. Use uma porta livre se `18086` estiver ocupada.
 
+**CMD**
+
+```bat
+set "AIRFLOW_PORT=18086"
+docker compose -p fia-cobertura up -d --build --wait
+```
+
+**PowerShell**
+
+```powershell
+$env:AIRFLOW_PORT = "18086"
+docker compose -p fia-cobertura up -d --build --wait
+```
+
+**Bash/Zsh**
+
 ```bash
 AIRFLOW_PORT=18086 docker compose -p fia-cobertura up -d --build --wait
-docker compose -p fia-cobertura exec -T -e FIA_TEST_INTEGRACAO=1 airflow \
-  python -m coverage run -m unittest discover -s /opt/airflow/tests -v
-docker compose -p fia-cobertura exec -T airflow sh -c \
-  'python -m coverage report dags/*.py lab/*.py solucoes/*.py'
+```
+
+```text
+docker compose -p fia-cobertura exec -T -e FIA_TEST_INTEGRACAO=1 airflow python -m coverage run -m unittest discover -s /opt/airflow/tests -v
+docker compose -p fia-cobertura exec -T airflow sh -c "python -m coverage report dags/*.py lab/*.py solucoes/*.py"
 ```
 
 O relatório inclui as soluções mesmo quando ainda estão fora de `dags/`. A configuração em `pyproject.toml` mede instruções e ramificações e falha se a cobertura combinada ficar abaixo de 90%. A lista de linhas ausentes ajuda a localizar caminhos sem teste. As execuções de integração verificam o comportamento das tasks. O relatório de cobertura conta o código exercitado dentro do processo monitorado.
 
 Ao terminar, apague somente o projeto descartável criado para a medição.
 
-```bash
+```text
 docker compose -p fia-cobertura down -v
 ```
+
+Se quiser voltar à porta padrão no mesmo terminal, rode `set "AIRFLOW_PORT="` no CMD ou `Remove-Item Env:AIRFLOW_PORT` no PowerShell. No exemplo Bash/Zsh, a variável vale apenas para o comando de inicialização.
 
 ## Observabilidade e diagnóstico
 
 `docker compose ps` mostra a saúde dos três serviços. O Airflow verifica metastore, Scheduler, DAG Processor e Triggerer. A API responde a `/health` e o MySQL executa `SELECT 1` com o usuário do laboratório. Esses checks observam disponibilidade. Os logs, estados de tasks e consultas de contagem e total mostram o resultado de cada etapa.
 
-```bash
+```text
 docker compose ps
 docker compose logs --tail=50 airflow api mysql
 docker compose exec airflow python -m lab_data health
 ```
 
-- **Docker inacessível.** Confirme que o Docker está em execução e que `docker info` mostra a seção do servidor. No Windows, confirme o acesso ao Docker no terminal WSL2 que você está usando.
-- **Porta ocupada.** Rode `AIRFLOW_PORT=8081 docker compose up -d --wait` e abra `http://localhost:8081`.
+- **Docker inacessível.** Confirme que o Docker está em execução e que `docker info` mostra a seção do servidor. No Windows, abra o Docker Desktop e confirme que `docker info` mostra o servidor no terminal escolhido. Se estiver usando Bash via WSL2, confira também a integração com sua distribuição.
+- **Porta ocupada.** Use os comandos de [troca de porta](#troca-de-porta) abaixo.
 - **DAG ausente.** Confirme a cópia para `dags/`, aguarde a atualização e rode `docker compose exec airflow airflow dags list-import-errors`.
 - **Contêiner sem saúde ou sensor parado.** Use `docker compose ps` e `docker compose logs --tail=100 airflow`. Verifique o Triggerer e se o marcador foi criado para a partição disparada. Use `docker compose exec airflow python -m lab_data health` para verificar a saúde dos componentes. Para repetir a espera depois de um timeout, use `seed --reset-marker` e dispare outra execução.
 - **Exportar CSV.** Rode `docker compose cp airflow:/opt/airflow/lab_data/gold/2025-01-02/pedidos.csv ./pedidos-gold.csv`. Ajuste a camada e a partição para as outras saídas.
 - **Pausar o laboratório.** Use `docker compose down`. Os volumes preservam dados, histórico e senha. Para apagar os dados e o histórico e gerar uma nova senha, use `docker compose down -v`. Mantenha uma cópia dos arquivos que editou antes de voltar à versão original da atividade.
+
+### Troca de porta
+
+**CMD**
+```bat
+set "AIRFLOW_PORT=8081"
+docker compose up -d --wait
+```
+
+**PowerShell**
+```powershell
+$env:AIRFLOW_PORT = "8081"
+docker compose up -d --wait
+```
+
+**Bash/Zsh**
+```bash
+AIRFLOW_PORT=8081 docker compose up -d --wait
+```
+
+Abra [http://localhost:8081](http://localhost:8081).
 
 ## Gabarito das atividades
 
