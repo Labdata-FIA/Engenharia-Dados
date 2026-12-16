@@ -104,5 +104,3 @@ Este projeto utiliza o **dbt (Data Build Tool)** para realizar a modelagem e tra
 ## Contribuição  
 Os alunos são incentivados a contribuir com o projeto sugerindo melhorias ou identificando erros. As contribuições devem ser enviadas como *pull requests* para o repositório.
 
-## Informações de Contato  
-Para mais informações ou dúvidas sobre o projeto, entre em contato com **Felipe Yoshimoto** em [LinkedIn](https://www.linkedin.com/in/felipe-yoshimoto/).
