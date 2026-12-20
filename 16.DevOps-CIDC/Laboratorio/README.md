@@ -317,7 +317,7 @@ git commit -m "Corrige calculo da receita"
 git push
 ```
 
-O PR roda o CI de novo sozinho. Com os dois checks verdes, clique em **Merge pull request** e depois em **Confirm merge**. Atualize a sua cópia local:
+O PR roda o CI de novo sozinho. Com os dois checks verdes, em Pull requests, abra o PR e abaixo,  clique em **Merge pull request** e depois em **Confirm merge**. Atualize a sua cópia local:
 
 ```bash
 git switch main
