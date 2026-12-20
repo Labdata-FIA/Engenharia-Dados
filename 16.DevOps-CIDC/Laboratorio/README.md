@@ -76,7 +76,7 @@ No terminal do Codespace (parte de baixo da tela):
 
 ```bash
 git clone --depth 1 https://github.com/Labdata-FIA/Engenharia-Dados.git /tmp/fia
-cp -r "/tmp/fia/16.DevOps-CIDC/lab-02-cicd-api/projeto/." .
+cp -r "/tmp/fia/16.DevOps-CIDC/Laboratorio/projeto/." .
 ls -a
 ```
 
